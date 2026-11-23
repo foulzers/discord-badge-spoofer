@@ -1,0 +1,353 @@
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+
+namespace FoulzDiscordBadgeSpoofer.Engine;
+
+public sealed record ScienceGame(string Id, string Name, string Exe, long DurationMs);
+
+public sealed class ScienceClient : IDisposable
+{
+    private const string ScUrl    = "https://discord.com/api/v9/science";
+    private const string MeUrl    = "https://discord.com/api/v9/users/@me?with_analytics_token=true";
+    private const string PropsUrl = "https://cordapi.dolfi.es/api/v2/properties/windows";
+    private const string Ua       =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      + "(KHTML, like Gecko) discord/1.0.9253 Chrome/148.0.7778.280 "
+      + "Electron/42.7.1 Safari/537.36";
+    private const string ClientVersion = "1.0.9253";
+    private const int    BuildNumber   = 594031;
+    private const int    NativeBuild   = 88414;
+    private const int    BatchGames    = 50;
+
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(25) };
+    private int _seq;
+
+    public ScienceClient()
+    {
+        _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", Ua);
+    }
+
+    public async Task<string> BuildSuperPropsAsync(string launchSig, string heartbeatId)
+    {
+        Dictionary<string, object?> props;
+        try
+        {
+            var req = new HttpRequestMessage(HttpMethod.Post, PropsUrl)
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json")
+            };
+            using var resp = await _http.SendAsync(req);
+            var json = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var propsElem = doc.RootElement.GetProperty("properties");
+            props = new Dictionary<string, object?>(StringComparer.Ordinal);
+            foreach (var p in propsElem.EnumerateObject())
+                props[p.Name] = p.Value.ToString();
+        }
+        catch
+        {
+            props = LocalProps();
+        }
+        props["client_launch_id"]              = Guid.NewGuid().ToString();
+        props["launch_signature"]               = launchSig;
+        props["client_heartbeat_session_id"]    = heartbeatId;
+        return Convert.ToBase64String(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(props)));
+    }
+
+    private static Dictionary<string, object?> LocalProps() => new()
+    {
+        ["os"]                   = "Windows",
+        ["browser"]              = "Discord Client",
+        ["release_channel"]      = "stable",
+        ["client_version"]       = ClientVersion,
+        ["os_version"]           = "10.0.26200",
+        ["os_arch"]              = "x64",
+        ["app_arch"]             = "x64",
+        ["system_locale"]        = "en-GB",
+        ["has_client_mods"]      = false,
+        ["browser_user_agent"]   = Ua,
+        ["browser_version"]      = "42.7.1",
+        ["os_sdk_version"]       = "26200",
+        ["client_build_number"]  = BuildNumber,
+        ["native_build_number"]  = NativeBuild,
+        ["client_event_source"]  = null,
+        ["client_app_state"]     = "focused",
+    };
+
+    public async Task<string> FetchAnalyticsTokenAsync(string authToken, string superProps)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Get, MeUrl);
+        req.Headers.TryAddWithoutValidation("authorization", authToken);
+        req.Headers.TryAddWithoutValidation("x-super-properties", superProps);
+        using var resp = await _http.SendAsync(req);
+        if (!resp.IsSuccessStatusCode)
+            throw new InvalidOperationException($"auth rejected ({(int)resp.StatusCode})");
+        var json = await resp.Content.ReadAsStringAsync();
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("analytics_token", out var el) || el.ValueKind != JsonValueKind.String)
+            throw new InvalidOperationException("analytics_token not in response");
+        return el.GetString()!;
+    }
+
+    private static async Task<string?> EnsureFingerprintAsync(string authToken, ScienceState state, Action<string> log)
+    {
+        var userId = ExtractUserId(authToken);
+        if (string.IsNullOrEmpty(userId)) return null;
+
+        if (!string.IsNullOrEmpty(state.ExecutableFingerprint) && state.FingerprintUserId == userId)
+            return state.ExecutableFingerprint;
+
+        var exePath = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(exePath)) return null;
+
+        log("generating executable fingerprint...");
+        var fingerprint = await FingerprintGenerator.GenerateAsync(userId, exePath);
+        if (string.IsNullOrEmpty(fingerprint))
+        {
+            log("fingerprint generation failed - continuing without one");
+            return null;
+        }
+
+        state.ExecutableFingerprint = fingerprint;
+        state.FingerprintUserId     = userId;
+        state.Save();
+        log("fingerprint ready");
+        return fingerprint;
+    }
+
+    private static string? ExtractUserId(string token)
+    {
+        try
+        {
+            var part   = token.Split('.')[0];
+            var padded = part + new string('=', (4 - part.Length % 4) % 4);
+            var bytes  = Convert.FromBase64String(padded.Replace('-', '+').Replace('_', '/'));
+            return Encoding.UTF8.GetString(bytes);
+        }
+        catch { return null; }
+    }
+
+    private int NextSeq() => ++_seq;
+
+    private object Heartbeat(ScienceGame g, long durMs, string sid, bool init, bool final,
+                              long ts, string launchSig, string hbId) => new
+    {
+        type = "running_game_heartbeat",
+        properties = new
+        {
+            client_track_timestamp       = ts,
+            client_heartbeat_session_id  = hbId,
+            event_sequence_number        = NextSeq(),
+            game_id                      = g.Id,
+            game_name                    = g.Name,
+            game_metadata                = (object?)null,
+            game_executable              = g.Exe,
+            game_detection_enabled       = true,
+            initial_heartbeat            = init,
+            final_heartbeat              = final,
+            game_session_id              = sid,
+            duration_tracked_ms          = durMs,
+            rtc_connection_id            = (object?)null,
+            media_session_id             = (object?)null,
+            launch_signature             = launchSig,
+            client_app_state             = "focused",
+            client_send_timestamp        = ts,
+        }
+    };
+
+    private object Launch(ScienceGame g, long ts, string launchSig, string hbId, string? fingerprint)
+    {
+
+        var properties = new Dictionary<string, object?>
+        {
+            ["client_track_timestamp"]        = ts,
+            ["client_heartbeat_session_id"]   = hbId,
+            ["event_sequence_number"]         = NextSeq(),
+            ["game"]                          = g.Name,
+            ["game_id"]                       = g.Id,
+            ["verified"]                      = true,
+            ["elevated"]                      = false,
+            ["is_launcher"]                   = false,
+            ["game_platform"]                 = "desktop",
+            ["detection_method"]              = "verified_game",
+            ["is_overlay_enabled"]            = false,
+            ["is_overlay_game_enabled"]       = true,
+            ["is_overlay_game_source"]        = "OOP_DEFAULT_DATABASE",
+            ["fullscreen_type"]               = "UNKNOWN",
+            ["hardware_display_count"]        = 1,
+            ["overlay_method"]                = "Disabled",
+            ["activity_status_enabled"]       = true,
+            ["activity_status_shared_guilds"] = Array.Empty<string>(),
+            ["current_user_status"]           = "online",
+            ["game_detection_enabled"]        = true,
+            ["executable_path"]               = g.Exe,
+            ["voice_channel_id"]              = null,
+            ["voice_channel_type"]            = null,
+            ["voice_channel_bitrate"]         = null,
+            ["voice_channel_guild_id"]        = null,
+            ["hidden_by_distributor"]         = false,
+            ["game_metadata"]                 = null,
+        };
+        if (!string.IsNullOrEmpty(fingerprint))
+            properties["executable_fingerprint"] = fingerprint;
+        properties["client_performance_cpu"]    = null;
+        properties["client_performance_memory"] = null;
+        properties["cpu_core_count"]            = null;
+        properties["accessibility_features"]    = 0;
+        properties["rendered_locale"]           = "en-GB";
+        properties["launch_signature"]          = launchSig;
+        properties["client_rtc_state"]          = null;
+        properties["client_app_state"]          = "focused";
+        properties["client_send_timestamp"]     = ts;
+
+        return new { type = "launch_game", properties };
+    }
+
+    private List<object> BuildSession(ScienceGame g, string launchSig, string hbId, string? fingerprint)
+    {
+        var sid   = Guid.NewGuid().ToString();
+        var now   = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var start = Math.Max(0L, now - g.DurationMs);
+        return new List<object>
+        {
+            Heartbeat(g, 0, sid, true, false, start, launchSig, hbId),
+            Launch(g, now, launchSig, hbId, fingerprint),
+            Heartbeat(g, g.DurationMs, sid, false, true, now, launchSig, hbId),
+        };
+    }
+
+    private async Task<int> PostBatchAsync(
+        IReadOnlyList<object> events,
+        string authToken, string cookie,
+        string analyticsToken, string superProps)
+    {
+        var payload = JsonSerializer.Serialize(new { token = analyticsToken, events });
+        var req = new HttpRequestMessage(HttpMethod.Post, ScUrl)
+        {
+            Content = new StringContent(payload, Encoding.UTF8, "application/json")
+        };
+        req.Headers.TryAddWithoutValidation("authorization",       authToken);
+        req.Headers.TryAddWithoutValidation("accept",              "*/*");
+        req.Headers.TryAddWithoutValidation("accept-language",     "en-GB");
+        req.Headers.TryAddWithoutValidation("origin",              "https://discord.com");
+        req.Headers.TryAddWithoutValidation("referer",             "https://discord.com/channels/@me");
+        req.Headers.TryAddWithoutValidation("x-debug-options",    "bugReporterEnabled");
+        req.Headers.TryAddWithoutValidation("x-discord-locale",   "en-GB");
+        req.Headers.TryAddWithoutValidation("x-discord-timezone", "Europe/Oslo");
+        req.Headers.TryAddWithoutValidation("x-super-properties",  superProps);
+        if (!string.IsNullOrWhiteSpace(cookie))
+            req.Headers.TryAddWithoutValidation("cookie", cookie);
+        try
+        {
+            using var resp = await _http.SendAsync(req);
+            return (int)resp.StatusCode;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public async Task ClaimAsync(
+        string authToken,
+        IReadOnlyList<string> cookieCandidates,
+        IReadOnlyList<ScienceGame> games,
+        ScienceState state,
+        Action<string> log,
+        Action<int, int> progress,
+        CancellationToken cancel = default)
+    {
+        var hbId      = Guid.NewGuid().ToString();
+        var launchSig = Guid.NewGuid().ToString();
+        _seq = 0;
+
+        log("building session...");
+        var superProps  = await BuildSuperPropsAsync(launchSig, hbId);
+        var fingerprint = await EnsureFingerprintAsync(authToken, state, log);
+
+        string analyticsToken;
+        if (!state.IsTokenStale)
+        {
+            analyticsToken = state.AnalyticsToken;
+            log("token cached - ready");
+        }
+        else
+        {
+            log("fetching analytics token...");
+            analyticsToken = await FetchAnalyticsTokenAsync(authToken, superProps);
+            state.AnalyticsToken = analyticsToken;
+            state.FetchedAt      = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            state.Save();
+            log("token ready");
+        }
+
+        var total      = games.Count;
+        var sent       = 0;
+        var claimed    = new List<string>();
+        var cookieIndex = 0;
+        string CurrentCookie() =>
+            cookieCandidates.Count > 0 ? cookieCandidates[Math.Min(cookieIndex, cookieCandidates.Count - 1)] : string.Empty;
+
+        for (var i = 0; i < games.Count; i += BatchGames)
+        {
+            cancel.ThrowIfCancellationRequested();
+            var chunk  = games.Skip(i).Take(BatchGames).ToList();
+            var events = new List<object>();
+            foreach (var g in chunk)
+                events.AddRange(BuildSession(g, launchSig, hbId, fingerprint));
+
+            var status = await PostBatchAsync(events, authToken, CurrentCookie(), analyticsToken, superProps);
+            var batch  = i / BatchGames + 1;
+
+            if (status is 403 or 503 && cookieIndex + 1 < cookieCandidates.Count)
+            {
+                cookieIndex++;
+                log($"[{status}] trying a different cf_clearance candidate...");
+                status = await PostBatchAsync(events, authToken, CurrentCookie(), analyticsToken, superProps);
+            }
+
+            if (status is 200 or 204)
+            {
+                sent += chunk.Count;
+                foreach (var g in chunk) claimed.Add(g.Id);
+                log($"batch {batch} ok ({sent}/{total})");
+            }
+            else if (status is 401 or 403)
+            {
+                log($"[{status}] auth rejected - the discord token is wrong or stale, re-check it on the keys tab");
+                break;
+            }
+            else if (status == 0)
+            {
+                log($"batch {batch} - network error, retrying once...");
+                await Task.Delay(2000, cancel);
+                var retry = await PostBatchAsync(events, authToken, CurrentCookie(), analyticsToken, superProps);
+                if (retry is 200 or 204)
+                {
+                    sent += chunk.Count;
+                    foreach (var g in chunk) claimed.Add(g.Id);
+                    log($"batch {batch} ok (retry) ({sent}/{total})");
+                }
+                else
+                {
+                    log($"batch {batch} failed [{retry}]");
+                }
+            }
+            else
+            {
+                log($"batch {batch} [{status}]");
+            }
+
+            progress(sent, total);
+
+            if (i + BatchGames < games.Count)
+                await Task.Delay(1000, cancel);
+        }
+
+        if (claimed.Count > 0) state.RecordUsed(claimed);
+        log($"done - {sent}/{total} games claimed");
+    }
+
+    public void Dispose() => _http.Dispose();
+}

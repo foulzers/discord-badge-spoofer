@@ -1,0 +1,367 @@
+<UserControl x:Class="FoulzDiscordBadgeSpoofer.Interface.Pages.SmartFarm.SmartFarmPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:elem="clr-namespace:FoulzDiscordBadgeSpoofer.Interface.Graphics.Elements"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+
+        <Style x:Key="rule" TargetType="Border">
+            <Setter Property="Width" Value="3" />
+            <Setter Property="Height" Value="11" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Background" Value="{DynamicResource candy}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="num_field" TargetType="TextBox" BasedOn="{StaticResource field}">
+            <Setter Property="Width" Value="68" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="FontFamily" Value="{DynamicResource mono_font}" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="0,2,0,2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Smart Farm" Style="{StaticResource text_h1}" />
+                <Border CornerRadius="6" Padding="6,1" Margin="9,4,0,0" VerticalAlignment="Center"
+                        Background="{DynamicResource candy}">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="10" ShadowDepth="0" Color="{DynamicResource glow_color}" Opacity="0.35" />
+                    </Border.Effect>
+                    <TextBlock Text="NEW" FontSize="8" FontWeight="Bold" Foreground="#FFFFFFFF" />
+                </Border>
+            </StackPanel>
+
+            <Border HorizontalAlignment="Left" CornerRadius="7" Padding="7,2" Margin="1,9,0,0"
+                    Background="{DynamicResource candy_soft}" BorderBrush="{DynamicResource line_hot}" BorderThickness="1">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="6" Height="6" Fill="{DynamicResource accent}" VerticalAlignment="Center" />
+                    <TextBlock Text="NETWORKED" FontSize="8.5" FontWeight="Bold"
+                               Foreground="{DynamicResource accent_deep}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+            <TextBlock Text="Changes are set over the network - no game ever launches on your PC."
+                       FontSize="11" Foreground="{DynamicResource text_3}" TextWrapping="Wrap" Margin="1,6,0,0" />
+
+            <Border x:Name="pickPanel" Style="{StaticResource panel_card}" Margin="0,12,0,0" Padding="14,12">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource rule}" />
+                            <TextBlock Text="CLAIMING" Style="{StaticResource text_label}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding QueueSummary}" FontSize="9.5" FontFamily="{DynamicResource mono_font}"
+                                   Foreground="{DynamicResource text_4}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Visibility="{Binding IsSpecificMode, Converter={StaticResource BoolToVisible}}" />
+                    </Grid>
+
+                    <Grid Margin="0,11,0,2" Visibility="{Binding IsAllMode, Converter={StaticResource BoolToVisible}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Width="38" Height="38" CornerRadius="12" Background="{DynamicResource candy}"
+                                VerticalAlignment="Center">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="0" Color="{DynamicResource glow_color}" Opacity="0.4" />
+                            </Border.Effect>
+                            <TextBlock Text="&#xE71D;" FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="#FFFFFFFF"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="All games" FontSize="15.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource text_1}" />
+                            <TextBlock Text="{Binding CatalogLine}" FontSize="10.5"
+                                       Foreground="{DynamicResource text_4}" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Visibility="{Binding IsSpecificMode, Converter={StaticResource BoolToVisible}}">
+                        <TextBox x:Name="SearchField" Style="{StaticResource field}" Margin="0,10,0,0" Height="32"
+                                 Tag=" search a game - valorant, roblox, apex..."
+                                 Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="1,0,0,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                                 PreviewKeyDown="OnSearchKey" GotKeyboardFocus="OnSearchFocus" />
+
+                        <Popup x:Name="ResultsPopup" PlacementTarget="{Binding ElementName=SearchField}"
+                               Placement="Bottom" VerticalOffset="6" StaysOpen="False"
+                               AllowsTransparency="True" IsOpen="{Binding ShowResults, Mode=OneWay}"
+                               Closed="OnPopupClosed">
+                            <Border Style="{StaticResource panel_floating}" Padding="6,6,6,7"
+                                    BorderBrush="{DynamicResource line}" BorderThickness="1">
+                                <StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Results}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="8" Margin="0,1,0,0" Padding="10,0" MinHeight="30"
+                                                        VerticalAlignment="Center" Cursor="Hand"
+                                                        MouseLeftButtonUp="OnRowClick">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="Transparent" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource surface_2}" />
+                                                                </DataTrigger>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource surface_2}" />
+                                                                </Trigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource text_1}" VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="1" Text="added" FontSize="9" FontWeight="Bold"
+                                                                   Foreground="{DynamicResource accent_soft}" VerticalAlignment="Center"
+                                                                   Margin="8,0,0,0"
+                                                                   Visibility="{Binding Already, Converter={StaticResource BoolToVisible}}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Height="1" Background="{DynamicResource line_soft}" Margin="4,4,4,0" />
+                                    <TextBlock Text="up down to browse · enter to add · esc to close"
+                                               FontSize="9" Foreground="{DynamicResource text_4}" Margin="6,4,2,0" />
+                                </StackPanel>
+                            </Border>
+                        </Popup>
+
+                        <Grid Margin="0,9,0,0">
+                            <TextBlock Text="search above to build your lineup"
+                                       FontSize="10.5" Foreground="{DynamicResource text_4}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,14"
+                                       Visibility="{Binding IsEmptyQueue, Converter={StaticResource BoolToVisible}}" />
+
+                            <ScrollViewer MaxHeight="148" HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto"
+                                          Visibility="{Binding HasClaims, Converter={StaticResource BoolToVisible}}">
+                                <ItemsControl ItemsSource="{Binding Claims}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="11" Background="{DynamicResource field_bg}"
+                                                    BorderBrush="{DynamicResource line}" BorderThickness="1"
+                                                    Margin="0,0,0,6" Padding="11,7">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource text_1}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding Exe}" FontFamily="{DynamicResource mono_font}"
+                                                                   FontSize="8.5" Foreground="{DynamicResource text_4}" Margin="0,1,0,0"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                                VerticalAlignment="Center" Margin="8,0,0,0">
+                                                        <TextBox Style="{StaticResource field}" Width="44" Height="27"
+                                                                 TextAlignment="Center" Padding="0" HorizontalContentAlignment="Center"
+                                                                 FontSize="12" FontFamily="{DynamicResource mono_font}"
+                                                                 Text="{Binding Hours, UpdateSourceTrigger=LostFocus}" />
+                                                        <TextBlock Text="hrs" FontSize="10" Foreground="{DynamicResource text_4}"
+                                                                   VerticalAlignment="Center" Margin="5,0,0,0" />
+                                                    </StackPanel>
+
+                                                    <Button Grid.Column="2" Width="24" Height="24" Margin="5,0,0,0"
+                                                            Style="{StaticResource window_button}" VerticalAlignment="Center"
+                                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="9"
+                                                                   Foreground="{DynamicResource text_3}" />
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,8,0,0">
+                <Button Style="{StaticResource link_btn}" HorizontalAlignment="Center"
+                        Command="{Binding UseSpecificCommand}"
+                        Content="or choose a specific game  →"
+                        Visibility="{Binding IsAllMode, Converter={StaticResource BoolToVisible}}" />
+                <Button Style="{StaticResource link_btn}" HorizontalAlignment="Center"
+                        Command="{Binding UseAllCommand}"
+                        Content="←  go back to claiming all games"
+                        Visibility="{Binding IsSpecificMode, Converter={StaticResource BoolToVisible}}" />
+            </Grid>
+
+            <Border x:Name="optionsPanel" Style="{StaticResource panel_compact}" Margin="0,4,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource rule}" />
+                        <TextBlock Text="OPTIONS" Style="{StaticResource text_label}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Grid Margin="0,10,0,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Hours per game" FontSize="12" Foreground="{DynamicResource text_2}" />
+                            <TextBlock Text="{Binding HoursHint}" FontSize="9.5"
+                                       Foreground="{DynamicResource text_4}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <TextBox Style="{StaticResource num_field}"
+                                 Text="{Binding DefaultHours, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <Border Height="1" Background="{DynamicResource line_soft}" Margin="0,10,0,0"
+                            Visibility="{Binding IsAllMode, Converter={StaticResource BoolToVisible}}" />
+
+                    <Grid Margin="0,10,0,0" Visibility="{Binding IsAllMode, Converter={StaticResource BoolToVisible}}">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,80,0">
+                            <TextBlock Text="Games this session" FontSize="12" Foreground="{DynamicResource text_2}" />
+                            <TextBlock Text="{Binding MaxGamesHint}" FontSize="9.5"
+                                       Foreground="{DynamicResource text_4}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBox Style="{StaticResource num_field}" HorizontalAlignment="Right"
+                                 Text="{Binding MaxGames, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="planPanel" Style="{StaticResource panel_compact}" Margin="0,9,0,0" Padding="14,11">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding PlanGames}" FontFamily="{DynamicResource display_font}"
+                                   FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource text_1}" />
+                        <TextBlock Text="GAMES" FontSize="8.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource text_4}" Margin="0,3,0,0" />
+                        <TextBlock Text="{Binding PlanGamesCaption}" FontSize="8.5"
+                                   Foreground="{DynamicResource text_4}" Margin="0,1,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Width="1" Background="{DynamicResource line_soft}" Margin="10,1" />
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="{Binding PlanPerGame}" FontFamily="{DynamicResource display_font}"
+                                   FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource text_1}" />
+                        <TextBlock Text="HRS EACH" FontSize="8.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource text_4}" Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Border Grid.Column="3" Width="1" Background="{DynamicResource line_soft}" Margin="10,1" />
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="{Binding PlanTotal}" FontFamily="{DynamicResource display_font}"
+                                   FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource accent_soft}" />
+                        <TextBlock Text="TOTAL HRS" FontSize="8.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource text_4}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+        </StackPanel>
+
+            <Border x:Name="logPanel" Grid.Row="1" Style="{StaticResource panel_compact}" Margin="0,9,0,0" MinHeight="96">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource rule}" />
+                            <TextBlock Text="ACTIVITY" Style="{StaticResource text_label}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding DetectionLine}" FontSize="9.5" FontFamily="{DynamicResource mono_font}"
+                                   Foreground="{DynamicResource accent_deep}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="1" Margin="0,8,0,0"
+                                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Activity}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="{DynamicResource mono_font}" FontSize="9.5"
+                                               Foreground="{DynamicResource text_3}" Margin="0,0,0,3" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+        <StackPanel Grid.Row="2">
+
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Style="{StaticResource primary_btn}" Command="{Binding ClaimCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="11" Height="11" Margin="0,0,7,0">
+                            <Path Data="{StaticResource ico_play}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Viewbox>
+                        <TextBlock Text="{Binding ClaimLabel}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1" Style="{StaticResource accent_button}" Command="{Binding ClearCommand}"
+                        Width="86" Margin="8,0,0,0"
+                        Visibility="{Binding ShowClear, Converter={StaticResource BoolToVisible}}">
+                    <TextBlock Text="Clear" />
+                </Button>
+                <Button Grid.Column="1" Style="{StaticResource accent_button}" Command="{Binding StopCommand}"
+                        Width="86" Margin="8,0,0,0"
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisible}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="9" Height="9" Margin="0,0,6,0">
+                            <Path Data="{StaticResource ico_stop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                        </Viewbox>
+                        <TextBlock Text="Stop" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <TextBlock Text="{Binding StatusLine}" FontSize="10.5" Foreground="{DynamicResource text_3}"
+                       Margin="1,9,0,0" TextWrapping="Wrap" />
+            <TextBlock Text="Posts to /science - no game ever launches on your PC."
+                       FontSize="9.5" Foreground="{DynamicResource text_4}" Margin="1,4,0,0" TextWrapping="Wrap" />
+
+        </StackPanel>
+    </Grid>
+</UserControl>

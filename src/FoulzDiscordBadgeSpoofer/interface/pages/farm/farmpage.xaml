@@ -1,0 +1,254 @@
+<UserControl x:Class="FoulzDiscordBadgeSpoofer.Interface.Pages.Farm.FarmPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:elem="clr-namespace:FoulzDiscordBadgeSpoofer.Interface.Graphics.Elements"
+             xmlns:anim="clr-namespace:FoulzDiscordBadgeSpoofer.Interface.Graphics.Animations"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <ScrollViewer Style="{StaticResource page_scroll}">
+        <StackPanel Margin="0,2,0,4">
+
+            <TextBlock Text="Classic Farm" Style="{StaticResource text_h1}" />
+            <TextBlock Text="Rotate detectable games so Discord records them"
+                       Foreground="{DynamicResource text_3}" FontSize="12.5" Margin="1,3,0,0" />
+
+            <Border Style="{StaticResource panel_compact}" Margin="0,10,0,0" Padding="11,8"
+                    Background="{DynamicResource tint_soft}" BorderBrush="{DynamicResource line}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                               Foreground="{DynamicResource text_4}" VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="OUTDATED FARMER" FontSize="9" FontWeight="Bold"
+                                   Foreground="{DynamicResource text_3}" />
+                        <TextBlock Text="Not as sharp as the Smart Farm tab - manual farming, no networking."
+                                   FontSize="10.5" Foreground="{DynamicResource text_4}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="nowPlayingPanel" Style="{StaticResource panel_card}" Margin="0,8,0,0" Padding="14,10">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="NOW PLAYING" Style="{StaticResource text_label}" />
+                                <Ellipse x:Name="detection_pulse" Width="5" Height="5"
+                                         Fill="{DynamicResource accent_soft}" Margin="7,0,0,0"
+                                         VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentGame}" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource text_1}" Margin="0,5,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding CurrentExecutable}" FontFamily="{DynamicResource mono_font}" FontSize="10"
+                                       Foreground="{DynamicResource text_4}" Margin="0,3,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <Border Grid.Column="1" Width="46" Height="46" CornerRadius="10" Margin="10,0,0,0"
+                                BorderBrush="{DynamicResource line}" BorderThickness="1"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding HasArt, Converter={StaticResource BoolToVisible}}">
+                            <Border.Background>
+                                <ImageBrush ImageSource="{Binding CurrentArtUrl}" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
+
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right"
+                                    Margin="10,0,0,0">
+                            <TextBlock Text="{Binding SessionClock}" FontFamily="{DynamicResource mono_font}" FontSize="14"
+                                       Foreground="{DynamicResource text_2}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding StatusLine}" FontSize="10"
+                                       Foreground="{DynamicResource text_3}" Margin="0,4,0,0"
+                                       HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Height="5" Margin="0,10,0,0" VerticalAlignment="Center">
+                        <Border CornerRadius="2.5" Background="{DynamicResource surface_2}" />
+                        <Border CornerRadius="2.5" Background="{x:Static anim:motion.Shimmer}"
+                                HorizontalAlignment="Left"
+                                Width="{Binding Progress, Converter={StaticResource ProgressWidthConverter}, ConverterParameter=374}" />
+                    </Grid>
+                    <Grid Margin="0,5,0,0">
+                        <TextBlock Text="rotation progress" FontSize="9.5" Style="{StaticResource text_label}" />
+                        <TextBlock Text="{Binding ProgressText}" FontSize="9.5" FontFamily="{DynamicResource mono_font}"
+                                   Foreground="{DynamicResource accent_deep}" HorizontalAlignment="Right" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border x:Name="settingsPanel" Style="{StaticResource panel_compact}" Margin="0,8,0,0" Padding="12,9">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="SESSION" Style="{StaticResource text_label}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <TextBlock FontSize="10" Foreground="{DynamicResource text_3}" VerticalAlignment="Center"
+                                       Visibility="{Binding HasSaved, Converter={StaticResource BoolToVisible}}">
+                                <Run Text="{Binding SavedCount, Mode=OneWay, StringFormat={}{0:N0}}" /><Run Text=" saved" />
+                            </TextBlock>
+                            <Button Content="clear" Style="{StaticResource accent_button}" Padding="8,2" Height="20"
+                                    FontSize="9.5" Margin="6,0,0,0" Command="{Binding ClearSavedCommand}"
+                                    Visibility="{Binding HasSaved, Converter={StaticResource BoolToVisible}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="How many games" FontSize="11" Foreground="{DynamicResource text_2}" />
+                            <TextBox Style="{StaticResource field}" Margin="0,4,0,0" Height="30"
+                                     Text="{Binding TargetGames, UpdateSourceTrigger=PropertyChanged}"
+                                     Padding="1,0,0,0"
+                                     HorizontalContentAlignment="Left"
+                                     VerticalContentAlignment="Center" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                            <TextBlock Text="Seconds to hold" FontSize="11" Foreground="{DynamicResource text_2}" />
+                            <TextBox Style="{StaticResource field}" Margin="0,4,0,0" Height="30"
+                                     IsEnabled="{Binding WaitUntilSeen, Converter={StaticResource InverseBool}}"
+                                     Text="{Binding DwellSeconds, UpdateSourceTrigger=PropertyChanged}"
+                                     Padding="1,0,0,0"
+                                     HorizontalContentAlignment="Left"
+                                     VerticalContentAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="{Binding CatalogSize, StringFormat=Up to your full catalog - {0:N0} games; anything higher gets capped}"
+                               FontSize="10" Foreground="{DynamicResource text_4}" Margin="1,6,0,0" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <TextBlock Text="hold mode" Style="{StaticResource text_label}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Border Style="{StaticResource segmented}">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton GroupName="holdmode" Content="seconds" Style="{StaticResource pill_radio}"
+                                             IsChecked="{Binding WaitUntilSeen, Converter={StaticResource InverseBool}, Mode=TwoWay}" />
+                                <RadioButton GroupName="holdmode" Content="until discord sees it" Style="{StaticResource pill_radio}"
+                                             IsChecked="{Binding WaitUntilSeen, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Text="swaps the moment Discord registers the game - falls back to 5s"
+                               FontSize="10" Foreground="{DynamicResource text_4}" Margin="1,5,0,0"
+                               Visibility="{Binding WaitUntilSeen, Converter={StaticResource BoolToVisible}}" />
+
+                    <CheckBox Style="{StaticResource check_item}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                              IsChecked="{Binding SkipPlayed}"
+                              Content="save played games - skip them next run" />
+
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button x:Name="StartButton" Style="{StaticResource primary_btn}" Command="{Binding StartCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="11" Height="11" Margin="0,0,7,0">
+                                    <Path Data="{StaticResource ico_play}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Viewbox>
+                                <TextBlock Text="Start farm" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="StopButton" Grid.Column="1" Style="{StaticResource accent_button}" Command="{Binding StopCommand}"
+                                Width="96" Margin="8,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="9" Height="9" Margin="0,0,6,0">
+                                    <Path Data="{StaticResource ico_stop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                </Viewbox>
+                                <TextBlock Text="Stop" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <UniformGrid Rows="1" Columns="3" Margin="0,8,0,0">
+                <Border x:Name="detectionTile" Style="{StaticResource panel_compact}" Margin="0,0,7,0">
+                    <StackPanel>
+                        <Viewbox Width="13" Height="13" HorizontalAlignment="Left">
+                            <Path Data="{StaticResource ico_info}" Stroke="{DynamicResource icon_grad}"
+                                  StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Viewbox>
+                        <TextBlock Text="{Binding DetectionRate}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource text_1}" Margin="0,5,0,0" />
+                        <TextBlock Text="DETECTION" FontSize="8.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource text_4}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="rotationTile" Style="{StaticResource panel_compact}" Margin="0,0,7,0">
+                    <StackPanel>
+                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                   Foreground="{DynamicResource icon_grad}" HorizontalAlignment="Left" />
+                        <TextBlock Text="{Binding PlayedText}" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource text_1}" Margin="0,5,0,0" />
+                        <TextBlock Text="PLAYED" FontSize="8.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource text_4}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="catalogTile" Style="{StaticResource panel_compact}">
+                    <StackPanel>
+                        <Viewbox Width="13" Height="13" HorizontalAlignment="Left">
+                            <Path Data="{StaticResource ico_sprout}" Stroke="{DynamicResource icon_grad}"
+                                  StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Viewbox>
+                        <TextBlock FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource text_1}" Margin="0,5,0,0">
+                            <TextBlock.Text>
+                                <Binding Path="CatalogSize" StringFormat="{}{0:N0}" />
+                            </TextBlock.Text>
+                        </TextBlock>
+                        <TextBlock Text="CATALOG" FontSize="8.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource text_4}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border x:Name="logPanel" Style="{StaticResource panel_compact}" Margin="0,8,0,0" Padding="12,9">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="ACTIVITY - LAST MINUTE" Style="{StaticResource text_label}" />
+                        <TextBlock Text="{Binding Detected}" FontSize="9.5" FontFamily="{DynamicResource mono_font}"
+                                   Foreground="{DynamicResource accent_deep}" HorizontalAlignment="Right" />
+                    </Grid>
+                    <ScrollViewer Style="{StaticResource page_scroll}" Height="44" Margin="0,6,0,0"
+                                  VerticalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding LogLines}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" FontFamily="{DynamicResource mono_font}" FontSize="10"
+                                               Foreground="{DynamicResource text_3}" Margin="0,0,0,3"
+                                               TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="Navigate to the activity tab to see it in full view."
+                               FontSize="9.5" Foreground="{DynamicResource text_4}" Margin="1,4,0,0" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

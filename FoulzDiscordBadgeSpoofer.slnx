@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/DummyGame/DummyGame.csproj" />
+  <Project Path="src/FoulzDiscordBadgeSpoofer/FoulzDiscordBadgeSpoofer.csproj" Id="8c4302c1-f317-4384-afcf-2006417f0f76" />
+</Solution>

@@ -1,0 +1,176 @@
+<UserControl x:Class="FoulzDiscordBadgeSpoofer.Interface.Pages.Keys.KeysPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <DataTemplate x:Key="candidate_row">
+            <Border Margin="0,0,3,5" Padding="8,6" Cursor="Hand">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource panel_card}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter Property="BorderBrush" Value="{DynamicResource accent}" />
+                                <Setter Property="BorderThickness" Value="1.5" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <Border.InputBindings>
+                    <MouseBinding Gesture="LeftClick" Command="{Binding ToggleCommand}" />
+                </Border.InputBindings>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                   Foreground="{DynamicResource accent}" Margin="0,0,5,0" VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Visibility="{Binding IsActive, Converter={StaticResource BoolToVisible}}" />
+                        <TextBlock Text="{Binding Value}" FontFamily="{DynamicResource mono_font}"
+                                   FontSize="9" Foreground="{DynamicResource text_2}"
+                                   TextWrapping="Wrap" IsHitTestVisible="False" VerticalAlignment="Center"
+                                   MaxHeight="34" TextTrimming="CharacterEllipsis">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Effect">
+                                        <Setter.Value><BlurEffect Radius="6" /></Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Revealed}" Value="True">
+                                            <Setter Property="Effect" Value="{x:Null}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1" Text="{Binding ToggleLabel}" FontSize="9"
+                               Foreground="{DynamicResource text_4}" VerticalAlignment="Center"
+                               Margin="6,0,0,0" IsHitTestVisible="False" />
+
+                    <Button Grid.Column="2" Style="{StaticResource window_button}" ToolTip="Pin as the value used everywhere (click again to unpin)"
+                            Command="{Binding PinCommand}" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PinLabel}" FontSize="9" />
+                    </Button>
+
+                    <Button Grid.Column="3" Style="{StaticResource window_button}" ToolTip="Copy"
+                            Command="{Binding CopyCommand}" Margin="6,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource page_scroll}">
+        <StackPanel Margin="0,2,0,6">
+
+            <TextBlock Text="Keys" Style="{StaticResource text_h1}" />
+            <TextBlock Foreground="{DynamicResource text_3}" FontSize="12.5" Margin="1,3,0,0" TextWrapping="Wrap"
+                       Text="the token discord itself confirmed is pinned automatically. cf_clearance can't be checked the same way — compare candidates against discord's own devtools (network tab → any /api request → request headers) and pin whichever matches yourself" />
+
+            <Grid Margin="0,16,0,6">
+                <TextBlock Text="DISCORD TOKEN CANDIDATES" FontSize="10" FontWeight="SemiBold"
+                           Foreground="{DynamicResource text_3}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource link_btn}" HorizontalAlignment="Right" FontSize="9.5" Padding="0"
+                        Command="{Binding ClearTokenCommand}" Content="clear saved token"
+                        Visibility="{Binding HasPinnedToken, Converter={StaticResource BoolToVisible}}" />
+            </Grid>
+
+            <Border Style="{StaticResource panel_card}" Margin="0,0,0,8" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="auto-detect can miss the right token entirely — paste it directly from discord's devtools (network tab → any /api request → request headers → authorization) for a guaranteed match"
+                               FontSize="9.5" Foreground="{DynamicResource text_4}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Style="{StaticResource field}" Height="30" Tag="paste authorization token here"
+                                 Text="{Binding ManualToken, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="6,0,0,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                                 FontFamily="{DynamicResource mono_font}" FontSize="10" />
+                        <Button Grid.Column="1" Style="{StaticResource window_button}" Margin="8,0,0,0"
+                                Command="{Binding PinManualTokenCommand}" ToolTip="Pin this exact value">
+                            <TextBlock Text="pin" FontSize="9.5" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer MaxHeight="185" VerticalScrollBarVisibility="Auto" Margin="0,0,0,4"
+                          Visibility="{Binding HasTokens, Converter={StaticResource BoolToVisible}}">
+                <ItemsControl ItemsSource="{Binding Tokens}" ItemTemplate="{StaticResource candidate_row}" Margin="0,0,3,0" />
+            </ScrollViewer>
+            <TextBlock Text="no token candidates found · is discord running and logged in?" FontSize="9.5"
+                       Foreground="{DynamicResource text_4}" Margin="0,0,0,4" TextWrapping="Wrap"
+                       Visibility="{Binding NoTokens, Converter={StaticResource BoolToVisible}}" />
+
+            <Grid Margin="0,12,0,6">
+                <TextBlock Text="CF CLEARANCE CANDIDATES" FontSize="10" FontWeight="SemiBold"
+                           Foreground="{DynamicResource text_3}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource link_btn}" HorizontalAlignment="Right" FontSize="9.5" Padding="0"
+                        Command="{Binding ClearCookieCommand}" Content="clear saved cf_clearance"
+                        Visibility="{Binding HasPinnedCookie, Converter={StaticResource BoolToVisible}}" />
+            </Grid>
+
+            <Border Style="{StaticResource panel_card}" Margin="0,0,0,8" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="paste it directly from discord's devtools (network tab → any /api request → request headers → cookie → the cf_clearance=... part, or the whole cookie header) for a guaranteed match"
+                               FontSize="9.5" Foreground="{DynamicResource text_4}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Style="{StaticResource field}" Height="30" Tag="paste cf_clearance=... here"
+                                 Text="{Binding ManualCookie, UpdateSourceTrigger=PropertyChanged}"
+                                 Padding="6,0,0,0" HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                                 FontFamily="{DynamicResource mono_font}" FontSize="10" />
+                        <Button Grid.Column="1" Style="{StaticResource window_button}" Margin="8,0,0,0"
+                                Command="{Binding PinManualCookieCommand}" ToolTip="Pin this exact value">
+                            <TextBlock Text="pin" FontSize="9.5" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer MaxHeight="185" VerticalScrollBarVisibility="Auto" Margin="0,0,0,4"
+                          Visibility="{Binding HasCookies, Converter={StaticResource BoolToVisible}}">
+                <ItemsControl ItemsSource="{Binding Cookies}" ItemTemplate="{StaticResource candidate_row}" Margin="0,0,3,0" />
+            </ScrollViewer>
+            <TextBlock Text="no cookie candidates found · paste one manually above if claims fail"
+                       FontSize="9.5" Foreground="{DynamicResource text_4}" Margin="0,0,0,4" TextWrapping="Wrap"
+                       Visibility="{Binding NoCookies, Converter={StaticResource BoolToVisible}}" />
+
+            <Border Style="{StaticResource panel_card}" Margin="0,10,0,0" Padding="14,12"
+                    Visibility="{Binding UserIdFound, Converter={StaticResource BoolToVisible}}">
+                <Grid>
+                    <TextBlock Text="USER ID" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource text_3}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding UserId}" FontFamily="{DynamicResource mono_font}"
+                               FontSize="11" Foreground="{DynamicResource text_2}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+
+            <Grid Margin="0,16,0,0">
+                <TextBlock Text="{Binding Status}" FontSize="11" TextWrapping="Wrap"
+                           Foreground="{DynamicResource text_4}" VerticalAlignment="Center" Margin="0,0,40,0" />
+                <Button Style="{StaticResource window_button}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Command="{Binding RefreshCommand}" ToolTip="Refresh credentials">
+                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="13" />
+                </Button>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,77 @@
+<UserControl x:Class="FoulzDiscordBadgeSpoofer.Interface.Pages.Credits.CreditsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:elem="clr-namespace:FoulzDiscordBadgeSpoofer.Interface.Graphics.Elements"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <ScrollViewer Style="{StaticResource page_scroll}">
+        <StackPanel Margin="0,2,0,6">
+
+            <TextBlock Text="Credits" Style="{StaticResource text_h1}" />
+            <TextBlock Text="How this works, who built it, and what it costs you"
+                       Foreground="{DynamicResource text_3}" FontSize="12.5" Margin="1,3,0,0" />
+
+            <Border Style="{StaticResource panel_card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="THE FARM" Style="{StaticResource text_label}" />
+                    <TextBlock Text="{Binding AppName}" FontSize="16" FontWeight="SemiBold"
+                               Foreground="{DynamicResource text_1}" Margin="0,7,0,0"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Tagline}" FontSize="11.5"
+                               Foreground="{DynamicResource accent_deep}" Margin="0,4,0,0"
+                               TextWrapping="Wrap" />
+                    <Border Height="1" Background="{DynamicResource line_soft}" Margin="0,12,0,0" />
+                    <TextBlock Text="{Binding EngineSummary}" Style="{StaticResource text_body}"
+                               Margin="0,11,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource panel_compact}" Margin="0,8,0,0">
+                <StackPanel>
+                    <TextBlock Text="CREDITS" Style="{StaticResource text_label}" Margin="0,0,0,9" />
+                    <ItemsControl ItemsSource="{Binding Credits}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="132" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Role}" FontSize="9.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource text_4}" Margin="0,1,0,0" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Credit}" FontSize="12"
+                                               Foreground="{DynamicResource text_2}" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource panel_compact}" Margin="0,8,0,0">
+                <StackPanel>
+                    <TextBlock Text="PRIVACY" Style="{StaticResource text_label}" />
+                    <TextBlock Text="{Binding PrivacySummary}" Style="{StaticResource text_body}"
+                               Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding StackSummary}" Style="{StaticResource text_dim}"
+                               FontSize="11" Margin="0,7,0,0" />
+                    <TextBlock Text="{Binding SourceSummary}" FontSize="11"
+                               Foreground="{DynamicResource accent_deep}" Margin="0,7,0,0"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource panel_compact}" Margin="0,8,0,0"
+                    BorderBrush="{DynamicResource accent_deep}">
+                <StackPanel>
+                    <TextBlock Text="WARNINGS" Style="{StaticResource text_label}"
+                               Foreground="{DynamicResource accent_deep}" />
+                    <TextBlock Text="{Binding WarningSummary}" FontSize="11.5"
+                               Foreground="{DynamicResource text_2}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

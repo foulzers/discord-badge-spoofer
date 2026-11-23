@@ -1,0 +1,16 @@
+<Application x:Class="FoulzDiscordBadgeSpoofer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theme="clr-namespace:FoulzDiscordBadgeSpoofer.Interface.Graphics.Theme">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="interface/graphics/elements/elements.xaml" />
+                <ResourceDictionary Source="interface/graphics/elements/icons.xaml" />
+                <ResourceDictionary Source="interface/graphics/animations/animations.xaml" />
+                <ResourceDictionary Source="interface/graphics/transitions/transitions.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

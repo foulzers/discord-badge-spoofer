@@ -1,0 +1,28 @@
+<UserControl x:Class="FoulzDiscordBadgeSpoofer.Interface.Pages.Onboarding.OnboardingPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource page_scroll}">
+        <StackPanel Margin="0,2,0,6">
+
+            <TextBlock Text="First time?" Style="{StaticResource text_h1}" />
+            <TextBlock Text="Two quick things before we start"
+                       Foreground="{DynamicResource text_3}" FontSize="12.5" Margin="1,3,0,0" />
+
+            <Border x:Name="termsPanel" Style="{StaticResource panel_card}" Margin="0,12,0,0">
+                <StackPanel>
+                    <CheckBox Style="{StaticResource check_item}" Content="Did you read the readme?"
+                              IsChecked="{Binding ReadReadme, Mode=TwoWay}" Margin="0,0,0,16" />
+                    <CheckBox Style="{StaticResource check_item}" Content="Do you agree to the use of your token?"
+                              IsChecked="{Binding AgreeToken, Mode=TwoWay}" />
+                    <TextBlock Text="Both boxes must be checked before you can continue."
+                               Foreground="{DynamicResource accent}" FontSize="10" Margin="19,6,0,0"
+                               Visibility="{Binding ShowRequired, Converter={StaticResource BoolToVisible}}" />
+                    <Button Content="Continue" Style="{StaticResource accent_button}"
+                            HorizontalAlignment="Left" Margin="19,12,0,0"
+                            Command="{Binding ContinueCommand}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

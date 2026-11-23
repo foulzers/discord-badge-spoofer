@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FoulzDiscordBadgeSpoofer</AssemblyName>
+    <RootNamespace>FoulzDiscordBadgeSpoofer</RootNamespace>
+    <ApplicationIcon>assets\favicon.ico</ApplicationIcon>
+    <Product>Foulzer's Discord Badge Spoofer</Product>
+    <AssemblyTitle>Foulzer's Discord Badge Spoofer</AssemblyTitle>
+    <Company>Foulz</Company>
+    <Version>1.0.0</Version>
+    <Platforms>AnyCPU</Platforms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CA1416;CS8981;CS8604;CS8622</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="interface\graphics\fonts\*.ttf" />
+    <Resource Include="assets\favicon.ico" />
+    <EmbeddedResource Include="data\games.json" />
+    <EmbeddedResource Include="assets\dummygame.exe" />
+    <EmbeddedResource Include="assets\dummygame.dll" />
+    <EmbeddedResource Include="assets\dummygame.deps.json" />
+    <EmbeddedResource Include="assets\dummygame.runtimeconfig.json" />
+  </ItemGroup>
+
+</Project>

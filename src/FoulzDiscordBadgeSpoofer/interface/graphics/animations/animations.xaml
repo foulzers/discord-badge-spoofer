@@ -1,0 +1,6 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <CubicEase x:Key="ease_out" EasingMode="EaseOut" />
+    <CubicEase x:Key="ease_in_out" EasingMode="EaseInOut" />
+    <QuinticEase x:Key="ease_soft" EasingMode="EaseOut" />
+</ResourceDictionary>
