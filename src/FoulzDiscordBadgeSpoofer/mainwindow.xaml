@@ -65,7 +65,7 @@
                             Background="Transparent">
                         <Grid>
 
-                            <Border x:Name="tab_glider" Width="40" Height="32" CornerRadius="11" HorizontalAlignment="Left"
+                            <Border x:Name="tab_glider" Width="32" Height="32" CornerRadius="11" HorizontalAlignment="Left"
                                     VerticalAlignment="Center" Background="{DynamicResource candy_soft}">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="16" ShadowDepth="0" Color="{DynamicResource glow_color}" Opacity="0.4" />
@@ -79,19 +79,19 @@
                                 <RadioButton x:Name="nav_smart" GroupName="nav" Style="{StaticResource tab_item_geom}"
                                              Tag="{StaticResource ico_star}" ToolTip="Smart Farm" Checked="OnSmartSelected" />
                                 <RadioButton x:Name="nav_farm" GroupName="nav" Style="{StaticResource tab_item}"
-                                             Tag="&#xE945;" ToolTip="Classic Farm" Checked="OnFarmSelected" Margin="2,0,0,0" />
+                                             Tag="&#xE945;" ToolTip="Classic Farm" Checked="OnFarmSelected" Margin="1,0,0,0" />
                                 <RadioButton x:Name="nav_fake" GroupName="nav" Style="{StaticResource tab_item_geom}"
                                              Tag="{StaticResource ico_shuriken}" ToolTip="Fake a game"
-                                             Checked="OnFakeSelected" Margin="2,0,0,0" />
+                                             Checked="OnFakeSelected" Margin="1,0,0,0" />
                                 <RadioButton x:Name="nav_activity" GroupName="nav" Style="{StaticResource tab_item_geom}"
                                              Tag="{StaticResource ico_pulse}" ToolTip="Activity"
-                                             Checked="OnActivitySelected" Margin="2,0,0,0" />
+                                             Checked="OnActivitySelected" Margin="1,0,0,0" />
                                 <RadioButton x:Name="nav_info" GroupName="nav" Style="{StaticResource tab_item}"
-                                             Tag="&#xE946;" ToolTip="Account" Checked="OnInfoSelected" Margin="2,0,0,0" />
+                                             Tag="&#xE946;" ToolTip="Account" Checked="OnInfoSelected" Margin="1,0,0,0" />
                                 <RadioButton x:Name="nav_credits" GroupName="nav" Style="{StaticResource tab_item}"
-                                             Tag="&#xE734;" ToolTip="Credits" Checked="OnCreditsSelected" Margin="2,0,0,0" />
+                                             Tag="&#xE734;" ToolTip="Credits" Checked="OnCreditsSelected" Margin="1,0,0,0" />
                                 <RadioButton x:Name="nav_keys" GroupName="nav" Style="{StaticResource tab_item}"
-                                             Tag="&#xE72E;" ToolTip="Keys" Checked="OnKeysSelected" Margin="2,0,0,0" />
+                                             Tag="&#xE72E;" ToolTip="Keys" Checked="OnKeysSelected" Margin="1,0,0,0" />
                             </StackPanel>
                         </Grid>
                     </Border>

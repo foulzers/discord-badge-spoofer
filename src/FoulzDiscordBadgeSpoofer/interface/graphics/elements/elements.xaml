@@ -95,7 +95,7 @@
     </Style>
 
     <Style x:Key="tab_item" TargetType="RadioButton">
-        <Setter Property="Width" Value="40" />
+        <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="36" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -431,7 +431,7 @@
     </Style>
 
     <Style x:Key="tab_item_geom" TargetType="RadioButton">
-        <Setter Property="Width" Value="40" />
+        <Setter Property="Width" Value="32" />
         <Setter Property="Height" Value="36" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
