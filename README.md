@@ -1,11 +1,20 @@
 # Foulzer's Discord Badge Spoofer
 
 A Discord game farming tool. Builds the **Game Variety** badge, racks up
-game hours, and covers game-related quests.
+**game hours**, and covers game-related **quests**.
 
 > [!WARNING]
-> Against Discord's Terms of Service. Use an account you don't care about
-> losing. Full warnings at the bottom.
+> Currently flies under Discord's radar, but Discord can tighten detection
+> at any time. Treat it as undetected today, not forever.
+
+> [!CAUTION]
+> Against Discord's Terms of Service. Can get badge progress removed, your
+> account warned, or suspended. Don't run this on a main account.
+
+> [!TIP]
+> To look legit, keep your game variety badge under roughly
+> **2,000-4,000 games** and total hours under roughly **7,000-9,000**.
+> Badges only update once a day and can take 24-48 hours to show new games.
 
 ---
 
@@ -44,20 +53,3 @@ Rich Presence. Use this when you want a game to look live right now.
 dotnet build src/FoulzDiscordBadgeSpoofer/FoulzDiscordBadgeSpoofer.csproj -c Release
 .\src\FoulzDiscordBadgeSpoofer\bin\Release\net10.0-windows\FoulzDiscordBadgeSpoofer.exe
 ```
-
----
-
-## Warnings
-
-> [!WARNING]
-> Can get badge progress removed, your account warned, or suspended.
-> Don't run this on a main account.
-
-> [!WARNING]
-> To look legit, keep your game variety badge under roughly
-> **2,000-4,000 games** and total hours under roughly **7,000-9,000**.
-> Going way past that doesn't look like a real player.
-
-Currently flies under Discord's radar, but that can change if Discord
-tightens detection later. Badges also only update once a day and can take
-24-48 hours to show new games.
