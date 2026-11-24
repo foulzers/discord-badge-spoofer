@@ -35,7 +35,7 @@ public static class DiscordCookieProvider
         if (!string.IsNullOrEmpty(pinned)) return pinned;
 
         var candidates = GetCfClearanceCandidates();
-        return candidates.Count > 0 ? candidates[0] : null;
+        return candidates.Count > 0 ? EnsurePinned(candidates[0]) : null;
     }
 
     public static Task<string?> TryGetCfClearanceAsync()
@@ -46,7 +46,7 @@ public static class DiscordCookieProvider
         return Task.Run(() =>
         {
             var candidates = GetCfClearanceCandidates();
-            return candidates.Count > 0 ? candidates[0] : null;
+            return candidates.Count > 0 ? EnsurePinned(candidates[0]) : null;
         });
     }
 
@@ -56,6 +56,8 @@ public static class DiscordCookieProvider
         return Task.Run(() =>
         {
             var candidates = GetCfClearanceCandidates();
+            if (string.IsNullOrEmpty(pinned) && candidates.Count > 0)
+                pinned = EnsurePinned(candidates[0]);
             if (!string.IsNullOrEmpty(pinned))
             {
                 candidates.Remove(pinned);
@@ -63,6 +65,15 @@ public static class DiscordCookieProvider
             }
             return candidates;
         });
+    }
+
+    public static string EnsurePinned(string value)
+    {
+        var state = ScienceState.Load();
+        if (!string.IsNullOrEmpty(state.PinnedCfClearance)) return state.PinnedCfClearance;
+        state.PinnedCfClearance = value;
+        state.Save();
+        return value;
     }
 
     public static List<string> GetCfClearanceCandidates()

@@ -145,6 +145,9 @@
             </Border>
         </Grid>
 
+        <Border x:Name="drag_strip_fallback" Height="56" VerticalAlignment="Top" Background="Transparent"
+                MouseLeftButtonDown="OnTitleDown" IsHitTestVisible="False" />
+
         <Canvas x:Name="fx_burst" IsHitTestVisible="False" Background="Transparent" />
 
         <Path Stretch="None" Data="{Binding Data, ElementName=shell_path}" Stroke="{DynamicResource shell_edge}"

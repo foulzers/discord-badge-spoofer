@@ -130,6 +130,7 @@ public partial class MainWindow : Window
         _informationPage.DataContext = model.Information;
         _creditsPage.DataContext = model.Credits;
         _keysPage.DataContext = model.Keys;
+        _discordVm.Keys = model.Keys;
 
         model.Keys.CredentialsChanged += (_, _) =>
         {
@@ -407,7 +408,8 @@ public partial class MainWindow : Window
         {
             model.PageTitle = "Keys";
             model.PageSubtitle = "Auth credentials · blurred until revealed";
-            _ = model.Keys.RefreshAsync();
+            if (!model.Keys.HasTokens && !model.Keys.HasCookies)
+                _ = model.Keys.RefreshAsync();
         }
         swap(_keysPage);
     }
@@ -462,7 +464,11 @@ public partial class MainWindow : Window
         nav_smart.IsChecked = true;
         swap(_smartFarmPage);
 
-        if (DataContext is MainViewModel m) _ = m.Information.RefreshAsync();
+        if (DataContext is MainViewModel m)
+        {
+            _ = m.Information.RefreshAsync();
+            _ = m.Keys.RefreshAsync();
+        }
     }
 
     private void ApplyTabRestriction(bool manualMode)
@@ -477,6 +483,7 @@ public partial class MainWindow : Window
     {
         if (topBar is null) return;
         topBar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (drag_strip_fallback is not null) drag_strip_fallback.IsHitTestVisible = !visible;
     }
 
     private void swap(FrameworkElement page)

@@ -20,10 +20,14 @@ public sealed class DiscordProcessViewModel : ObservableObject
     private AttachStage _stage = AttachStage.Picker;
     private bool _fetchDone;
     private bool _gatherDone;
+    private bool _validateDone;
     private string _manualToken  = string.Empty;
     private string _manualCookie = string.Empty;
     private string _manualError  = string.Empty;
+    private string _detectError  = string.Empty;
     private bool _isConfirmingManual;
+
+    public KeysViewModel? Keys { get; set; }
 
     public ObservableCollection<DiscordProcessItem> Processes { get; } = new();
 
@@ -87,10 +91,20 @@ public sealed class DiscordProcessViewModel : ObservableObject
     public string ConfirmManualLabel => _isConfirmingManual ? "Checking with Discord..." : "Continue";
 
     public bool FetchDone  { get => _fetchDone;  private set { if (Set(ref _fetchDone, value)) { Raise(nameof(FetchLabel)); Raise(nameof(GatherLabel)); } } }
-    public bool GatherDone { get => _gatherDone; private set { if (Set(ref _gatherDone, value)) Raise(nameof(GatherLabel)); } }
+    public bool GatherDone { get => _gatherDone; private set { if (Set(ref _gatherDone, value)) { Raise(nameof(GatherLabel)); Raise(nameof(ValidateLabel)); } } }
+    public bool ValidateDone { get => _validateDone; private set { if (Set(ref _validateDone, value)) Raise(nameof(ValidateLabel)); } }
 
-    public string FetchLabel  => _fetchDone ? "completed" : "fetching token";
-    public string GatherLabel => _gatherDone ? "gathered" : _fetchDone ? "gathering credentials" : "waiting";
+    public string FetchLabel    => _fetchDone ? "completed" : "fetching token";
+    public string GatherLabel   => _gatherDone ? "gathered" : _fetchDone ? "gathering credentials" : "waiting";
+    public string ValidateLabel => _validateDone ? "verified" : _gatherDone ? "validating profile with discord" : "waiting";
+
+    public string DetectError
+    {
+        get => _detectError;
+        private set { if (Set(ref _detectError, value)) Raise(nameof(HasDetectError)); }
+    }
+
+    public bool HasDetectError => !string.IsNullOrEmpty(_detectError);
 
     public RelayCommand RefreshCommand { get; }
     public RelayCommand SelectCommand { get; }
@@ -174,18 +188,38 @@ public sealed class DiscordProcessViewModel : ObservableObject
         DiscordTokenProvider.SelectedProcessId = pid;
         DiscordTokenProvider.IsManualMode      = false;
 
-        Stage      = AttachStage.Detecting;
-        FetchDone  = false;
-        GatherDone = false;
+        Stage        = AttachStage.Detecting;
+        FetchDone    = false;
+        GatherDone   = false;
+        ValidateDone = false;
+        DetectError  = string.Empty;
         SelectCommand.RaiseCanExecuteChanged();
 
         await DiscordTokenProvider.FindTokenAsync();
         FetchDone = true;
 
-        await Task.Run(() => DiscordCookieProvider.CanReadLocalData());
+        if (Keys is not null)
+            await Keys.RefreshAsync();
+        else
+            await Task.Run(() => DiscordCookieProvider.CanReadLocalData());
         GatherDone = true;
 
-        await Task.Delay(600);
+        using (var api = new DiscordApiClient())
+        {
+            var validated = await api.TryAuthenticateAsync() && await api.FetchCurrentUserAsync() is not null;
+            if (!validated)
+            {
+                DetectError = string.IsNullOrEmpty(api.LastError)
+                    ? "couldn't validate a discord profile for this process - make sure you're signed in on it, or try another process"
+                    : $"discord rejected validation - {api.LastError}";
+                Stage = AttachStage.Picker;
+                SelectCommand.RaiseCanExecuteChanged();
+                return;
+            }
+        }
+        ValidateDone = true;
+
+        await Task.Delay(300);
 
         SelectCommand.RaiseCanExecuteChanged();
         ProcessSelected?.Invoke(this, pid);

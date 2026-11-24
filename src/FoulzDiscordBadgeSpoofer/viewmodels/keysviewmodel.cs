@@ -51,7 +51,7 @@ public sealed class KeysViewModel : ObservableObject
     private string _status = string.Empty;
     private string _manualToken = string.Empty;
     private string _manualCookie = string.Empty;
-    private bool _isRefreshing;
+    private Task? _refreshTask;
 
     public KeysViewModel()
     {
@@ -89,10 +89,16 @@ public sealed class KeysViewModel : ObservableObject
 
     public event EventHandler? CredentialsChanged;
 
-    public async Task RefreshAsync()
+    public Task RefreshAsync()
     {
-        if (_isRefreshing) return;
-        _isRefreshing = true;
+        if (_refreshTask is { IsCompleted: false } running) return running;
+        var task = RefreshCoreAsync();
+        _refreshTask = task;
+        return task;
+    }
+
+    private async Task RefreshCoreAsync()
+    {
         try
         {
             Tokens.Clear();
@@ -127,6 +133,12 @@ public sealed class KeysViewModel : ObservableObject
             var cookieCandidates = await Task.Run(DiscordCookieProvider.GetCfClearanceCandidates);
             var activeCookie = state.PinnedCfClearance;
 
+            if (string.IsNullOrEmpty(activeCookie) && cookieCandidates.Count > 0)
+            {
+                activeCookie = DiscordCookieProvider.EnsurePinned(cookieCandidates[0]);
+                state = ScienceState.Load();
+            }
+
             if (!string.IsNullOrEmpty(activeCookie))
             {
                 cookieCandidates.Remove(activeCookie);
@@ -151,11 +163,11 @@ public sealed class KeysViewModel : ObservableObject
                     ? $"{tokenCandidates.Count} token candidate{(tokenCandidates.Count == 1 ? "" : "s")} found but none validated against discord · paste yours manually"
                     : $"{tokenCandidates.Count} token candidate{(tokenCandidates.Count == 1 ? "" : "s")} · " +
                       $"{cookieCandidates.Count} cookie candidate{(cookieCandidates.Count == 1 ? "" : "s")} · " +
-                      "the token discord confirmed is pinned · compare cf_clearance against devtools and pin whichever matches";
+                      "the token discord confirmed and the first cf_clearance found are pinned · compare against devtools and pin a different one if it doesn't match";
         }
-        finally
+        catch
         {
-            _isRefreshing = false;
+            Status = "scan failed · you can paste both manually below";
         }
     }
 
