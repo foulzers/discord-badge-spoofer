@@ -11,6 +11,39 @@ Useful for:
 * Discord's **game-related quests** that check for a detectable game running,
   since they use the same detection as the badge.
 
+> [!WARNING]
+> Automating game activity is against Discord's Terms of Service. Read the
+> full warnings near the bottom before you run this on an account you care
+> about.
+
+---
+
+## Smart Farm (the main feature)
+
+This is the one you actually want to use. Give it a list of games, how many
+hours each one should show, and how fast it should move, and it builds a
+queue and runs the whole thing on its own: staging each game, holding it for
+its dwell time, closing it, and moving to the next one, with no babysitting.
+
+* Set hours per game up to 100,000, and it'll total everything up for you
+  (abbreviated once it gets into the millions, like `1.2M`).
+* Search and queue games in bulk instead of one at a time.
+* Leave it running in the background while you do something else; the
+  Activity tab shows you exactly what it's doing live.
+
+## Other tabs
+
+* **Classic Farm** - the manual version of Smart Farm: search the catalog
+  and run one game at a time yourself.
+* **Fake a game** - show a single specific game as active right now, with
+  live art and a running clock.
+* **Activity** - a live log and status view of whatever the farm engine is
+  currently doing.
+* **Account** - pulls your profile from Discord so you can see what's about
+  to be sent before you run anything.
+* **Keys** - scans and pins the Discord token and cf_clearance cookie it
+  needs from your local Discord install, or you can paste both in by hand.
+
 ---
 
 ## How it works
@@ -38,25 +71,10 @@ Discord                  native detection fires -> visibleGame=VALORANT
 It also talks to Discord's local RPC pipe directly, so the presence shows up
 immediately instead of waiting on the next detection poll.
 
-This is not an official Discord feature and currently flies under Discord's
-radar. That can change at any time if Discord tightens detection, so treat it
-as undetected today, not undetected forever.
-
----
-
-## Features
-
-* **Smart Farm** - pick a target, hand it a list of games and hours per
-  game, and it queues and runs the whole thing automatically.
-* **Classic Farm** - manually search the catalog and run one game at a time.
-* **Fake a game** - show a single specific game as active right now, with
-  live art and a running clock.
-* **Activity** - a live log and status view of whatever the farm engine is
-  currently doing.
-* **Account** - pulls your profile from Discord so you can see what's about
-  to be sent before you run anything.
-* **Keys** - scans and pins the Discord token and cf_clearance cookie it
-  needs from your local Discord install, or you can paste both in by hand.
+> [!NOTE]
+> This currently flies under Discord's radar and isn't a known detection
+> target. That can change at any time if Discord tightens things up, so
+> treat it as undetected today, not undetected forever.
 
 ---
 
@@ -111,17 +129,21 @@ Everything happens on this machine.
 
 ## Warnings
 
-Automating game activity is **against Discord's Terms of Service**. It can
-get badge progress removed, your account warned, or your account suspended.
-Badge and quest rules are not public and can change without notice.
+> [!WARNING]
+> Automating game activity is **against Discord's Terms of Service**. It can
+> get badge progress removed, your account warned, or your account
+> suspended. Badge and quest rules are not public and can change without
+> notice.
+>
+> **Use an account you don't care about losing.** Do not run this on your
+> main.
 
-**Use an account you don't care about losing.** Do not run this on your main.
-
-For legit-looking use, if you want to keep risk low: keep your game variety
-badge under roughly **2,000-4,000 games** and your total game hours under
-roughly **7,000-9,000 hours**. Going far past that starts to look nothing
-like a real player and is more likely to get flagged if Discord ever starts
-actively checking for it.
+> [!WARNING]
+> For legit-looking use, if you want to keep risk low: keep your game
+> variety badge under roughly **2,000-4,000 games** and your total game
+> hours under roughly **7,000-9,000 hours**. Going far past that starts to
+> look nothing like a real player and is more likely to get flagged if
+> Discord ever starts actively checking for it.
 
 A couple more things worth knowing:
 
