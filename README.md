@@ -1,7 +1,7 @@
 # Foulzer's Discord Badge Spoofer
 
-A Discord game farming tool. Builds the **Game Variety** badge, racks up
-**game hours**, and covers game-related **quests**.
+A Discord game farming tool. Builds the **Game Variety** badge, the
+**Game Time** badge, and covers game-related **quests**.
 
 > [!WARNING]
 > Currently flies under Discord's radar, but Discord can tighten detection
