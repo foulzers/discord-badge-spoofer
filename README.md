@@ -35,9 +35,13 @@ process detection, nothing API-side.
 > To look legit, keep your game variety badge under roughly
 > **2,000-4,000 games** and total hours under roughly **7,000-9,000**.
 > Badges only update once a day and can take 24-48 hours to show new games.
-> Running this through a VPN (Cloudflare's WARP works fine) so it's not on
-> the same IP you normally use that account from is optional, but it's a
-> tiny bit of extra safety if you want it.
+> You can check your current badge tier and progress on the Account tab.
+> Smart Farm also has a built-in calculator: set the games count and hours
+> per game and it shows you the live total, so you can dial in an exact
+> number instead of guessing. Running this through a VPN (Cloudflare's
+> WARP works fine) so it's not on the same IP you normally use that
+> account from is optional, but it's a tiny bit of extra safety if you
+> want it.
 
 ## Classic Farm / Fake a game
 
@@ -45,6 +49,11 @@ These actually launch a placeholder exe renamed to match a real game, so
 Discord's live process detection picks it up and shows it as your current
 Rich Presence. Use this when you want a game to look live right now. No
 API calls, so the warnings above don't apply here.
+
+This also covers game-related quests that require playing a specific
+game for X minutes, since those just check the same detection. You don't
+need to own the game, you just need Discord to see the right exe name
+running.
 
 ## Other tabs
 
@@ -61,6 +70,9 @@ API calls, so the warnings above don't apply here.
 * **.NET 10.0 Desktop Runtime (x64)**:
   https://dotnet.microsoft.com/en-us/download/dotnet/10.0
   (tested on 10.0.13, any 10.0.x works)
+* In Discord's settings under Privacy & Safety, **"Use data to improve
+  Discord"** and **"Use data to personalize my Discord experience"** both
+  need to be turned on, or your badges won't actually update.
 
 ## Build
 
