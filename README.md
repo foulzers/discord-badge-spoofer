@@ -24,9 +24,10 @@ played events, no game ever actually runs on your PC. Pick specific games
 with their own hours each, or just claim the whole catalog at once. Hours
 per game go up to 100,000, and it runs the whole queue on its own.
 
-This is the part that talks to Discord's API directly, which is why the
-warnings below exist. Classic Farm and Fake a game only spoof local
-process detection, nothing API-side.
+> [!NOTE]
+> This is the part that talks to Discord's API directly, which is why
+> the warnings below exist. Classic Farm and Fake a game only spoof
+> local process detection, nothing API-side.
 
 > [!WARNING]
 > Undetected right now, and there's basically no way for Discord to
@@ -57,10 +58,11 @@ Discord's live process detection picks it up and shows it as your current
 Rich Presence. Use this when you want a game to look live right now. No
 API calls, so the warnings above don't apply here.
 
-This also covers game-related quests that require playing a specific
-game for X minutes, since those just check the same detection. You don't
-need to own the game, you just need Discord to see the right exe name
-running.
+> [!NOTE]
+> This also covers game-related quests that require playing a specific
+> game for X minutes, since those just check the same detection. You
+> don't need to own the game, you just need Discord to see the right
+> exe name running.
 
 ## Other tabs
 
@@ -77,9 +79,11 @@ running.
 * **.NET 10.0 Desktop Runtime (x64)**:
   https://dotnet.microsoft.com/en-us/download/dotnet/10.0
   (tested on 10.0.13, any 10.0.x works)
-* In Discord's settings under Privacy & Safety, **"Use data to improve
-  Discord"** and **"Use data to personalize my Discord experience"** both
-  need to be turned on, or your badges won't actually update.
+
+> [!NOTE]
+> In Discord's settings under Privacy & Safety, **"Use data to improve
+> Discord"** and **"Use data to personalize my Discord experience"**
+> both need to be turned on, or your badges won't actually update.
 
 ## Build
 
