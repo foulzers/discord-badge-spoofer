@@ -3,10 +3,17 @@
 A Discord game farming tool. Builds the **Game Variety** badge, the
 **Game Time** badge, and covers game-related **quests**.
 
-> [!CAUTION]
-> Using your Discord token outside the official client is against
-> Discord's Terms of Service in general, though there's realistically no
-> way for Discord to detect that part on its own.
+> [!IMPORTANT]
+> By using this app, you agree to let it read your Discord token and
+> cf_clearance cookie from your local Discord install, or you can enter
+> both yourself manually instead. Neither one is ever stored, everything
+> stays local, and the full source is right here in this repo so you can
+> check that yourself.
+
+> [!IMPORTANT]
+> Using your token outside the official client is against Discord's
+> Terms of Service in general, though there's realistically no way for
+> Discord to detect that part on its own.
 
 ---
 
