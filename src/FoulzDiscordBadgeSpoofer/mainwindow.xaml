@@ -24,7 +24,7 @@
         </Border.Effect>
     </Border>
 
-    <Grid x:Name="root_clip" Margin="14,12,14,16" SizeChanged="OnRootSize">
+    <Grid x:Name="root_clip" Margin="14,12,14,16" Focusable="True" SizeChanged="OnRootSize">
 
         <Path x:Name="shell_path" Stretch="None" Fill="{DynamicResource window_grad}" />
 

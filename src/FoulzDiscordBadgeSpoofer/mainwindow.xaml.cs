@@ -146,9 +146,12 @@ public partial class MainWindow : Window
 
     private void OnPress(object sender, MouseButtonEventArgs e)
     {
+        var origin = e.OriginalSource as DependencyObject;
+        ReleaseTextBoxFocus(origin);
+
         if (fx_burst is null) return;
 
-        DependencyObject? node = e.OriginalSource as DependencyObject;
+        DependencyObject? node = origin;
         while (node is not null)
         {
             if (node is ButtonBase)
@@ -158,6 +161,20 @@ public partial class MainWindow : Window
             }
             node = VisualTreeHelper.GetParent(node);
         }
+    }
+
+    private void ReleaseTextBoxFocus(DependencyObject? clicked)
+    {
+        if (Keyboard.FocusedElement is not System.Windows.Controls.TextBox || root_clip is null) return;
+
+        var node = clicked;
+        while (node is not null)
+        {
+            if (node is System.Windows.Controls.TextBox) return;
+            node = VisualTreeHelper.GetParent(node);
+        }
+
+        Keyboard.Focus(root_clip);
     }
 
     private void SetMotes(bool running)

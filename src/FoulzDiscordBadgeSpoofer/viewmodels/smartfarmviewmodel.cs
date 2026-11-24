@@ -33,12 +33,12 @@ public sealed class SmartClaimRow : ObservableObject
         get => _hours;
         set
         {
-            var clamped = value < 1 ? 1 : value > 999 ? 999 : value;
+            var clamped = value < 1 ? 1 : value > 100_000 ? 100_000 : value;
             if (Set(ref _hours, clamped)) Raise(nameof(HoursLabel));
         }
     }
 
-    public string HoursLabel => _hours == 1 ? "1 hr" : $"{_hours} hrs";
+    public string HoursLabel => _hours == 1 ? "1 hr" : $"{_hours:N0} hrs";
 }
 
 public sealed class SmartFarmViewModel : ObservableObject
@@ -147,7 +147,7 @@ public sealed class SmartFarmViewModel : ObservableObject
     public string QueueSummary =>
         Claims.Count == 0
             ? "nothing picked yet"
-            : $"{Claims.Count} picked · ~{TotalHours:N0} hr total";
+            : $"{Claims.Count} picked · ~{FormatHours(TotalHours)} hr total";
 
     private int PlannedCount => IsAllMode ? Math.Min(CatalogSize, MaxGames) : Claims.Count;
 
@@ -157,8 +157,8 @@ public sealed class SmartFarmViewModel : ObservableObject
         ? $"{DefaultHours}"
         : Claims.Count == 0 ? "-" : $"{(int)Math.Round(TotalHours / (double)Claims.Count)}";
     public string PlanTotal => IsAllMode
-        ? $"{(long)PlannedCount * DefaultHours:N0}"
-        : $"{TotalHours:N0}";
+        ? FormatHours((long)PlannedCount * DefaultHours)
+        : FormatHours(TotalHours);
 
     private void RaisePlan()
     {
@@ -203,10 +203,13 @@ public sealed class SmartFarmViewModel : ObservableObject
     public bool HasClaims   => Claims.Count > 0;
     public bool IsEmptyQueue => Claims.Count == 0;
 
-    public int TotalHours
+    public long TotalHours
     {
-        get { var sum = 0; foreach (var r in Claims) sum += r.Hours; return sum; }
+        get { var sum = 0L; foreach (var r in Claims) sum += r.Hours; return sum; }
     }
+
+    private static string FormatHours(long hours) =>
+        hours >= 1_000_000 ? $"{hours / 1_000_000.0:0.#}M" : hours.ToString("N0");
 
     public int MaxGames
     {
@@ -223,7 +226,7 @@ public sealed class SmartFarmViewModel : ObservableObject
         get => _defaultHours;
         set
         {
-            var v = value < 1 ? 1 : value > 999 ? 999 : value;
+            var v = value < 1 ? 1 : value > 100_000 ? 100_000 : value;
             if (Set(ref _defaultHours, v)) RaisePlan();
         }
     }
