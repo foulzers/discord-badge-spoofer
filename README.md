@@ -4,17 +4,23 @@ A Discord game farming tool. Builds the **Game Variety** badge, the
 **Game Time** badge, and covers game-related **quests**.
 
 > [!WARNING]
-> Currently flies under Discord's radar, but Discord can tighten detection
-> at any time. Treat it as undetected today, not forever.
+> Undetected right now, and there's basically no way for Discord to
+> validate this, so it'll probably stay that way for a while. Discord
+> could still add detection down the line though, and this readme will
+> get updated if that ever happens.
 
 > [!CAUTION]
 > Against Discord's Terms of Service. Can get badge progress removed, your
-> account warned, or suspended. Don't run this on a main account.
+> account warned, or suspended. Running this on a main account? See the
+> tip below.
 
 > [!TIP]
 > To look legit, keep your game variety badge under roughly
 > **2,000-4,000 games** and total hours under roughly **7,000-9,000**.
 > Badges only update once a day and can take 24-48 hours to show new games.
+> Running this through a VPN (Cloudflare's WARP works fine) so it's not on
+> the same IP you normally use that account from is optional, but it's a
+> tiny bit of extra safety if you want it.
 
 ---
 
