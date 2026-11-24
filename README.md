@@ -91,3 +91,8 @@ API calls, so the warnings above don't apply here.
 dotnet build src/FoulzDiscordBadgeSpoofer/FoulzDiscordBadgeSpoofer.csproj -c Release
 .\src\FoulzDiscordBadgeSpoofer\bin\Release\net10.0-windows\FoulzDiscordBadgeSpoofer.exe
 ```
+
+> [!NOTE]
+> The app stores its own data in `%LOCALAPPDATA%\FoulzDiscordBadgeSpoofer`
+> (staging files, logs, played games list). If you want to use it once
+> and remove all traces, just delete that folder afterward.
