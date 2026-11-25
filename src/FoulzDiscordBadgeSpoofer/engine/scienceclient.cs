@@ -18,10 +18,16 @@ public sealed class ScienceClient : IDisposable
     private const string ClientVersion = "1.0.9253";
     private const int    BuildNumber   = 594031;
     private const int    NativeBuild   = 88414;
-    private const int    BatchGames    = 50;
+
+    private const long MinDurationMs       = 60_000;
+    private const long MaxSessionMs        = 24 * 60 * 60 * 1000L;
+    private const int  MaxSessionsPerBatch = 12;
+    private const int  MaxSessionsPerRun   = 4000;
 
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(25) };
     private int _seq;
+
+    private readonly record struct Session(ScienceGame Game, long DurationMs, long Start, long End);
 
     public ScienceClient()
     {
@@ -130,13 +136,35 @@ public sealed class ScienceClient : IDisposable
 
     private int NextSeq() => ++_seq;
 
+    private static List<Session> ExpandSessions(IReadOnlyList<ScienceGame> games, long now)
+    {
+        var sessions = new List<Session>();
+        foreach (var game in games)
+        {
+            var remaining = game.DurationMs;
+            var cursor    = now;
+            while (remaining > 0 && sessions.Count < MaxSessionsPerRun)
+            {
+                var chunk = Math.Min(remaining, MaxSessionMs);
+                if (chunk < MinDurationMs) break;
+                var end   = cursor;
+                var start = end - chunk;
+                sessions.Add(new Session(game, chunk, start, end));
+                cursor     = start;
+                remaining -= chunk;
+            }
+            if (sessions.Count >= MaxSessionsPerRun) break;
+        }
+        return sessions;
+    }
+
     private object Heartbeat(ScienceGame g, long durMs, string sid, bool init, bool final,
-                              long ts, string launchSig, string hbId) => new
+                              long trackAt, long sendAt, string launchSig, string hbId) => new
     {
         type = "running_game_heartbeat",
         properties = new
         {
-            client_track_timestamp       = ts,
+            client_track_timestamp       = trackAt,
             client_heartbeat_session_id  = hbId,
             event_sequence_number        = NextSeq(),
             game_id                      = g.Id,
@@ -152,16 +180,15 @@ public sealed class ScienceClient : IDisposable
             media_session_id             = (object?)null,
             launch_signature             = launchSig,
             client_app_state             = "focused",
-            client_send_timestamp        = ts,
+            client_send_timestamp        = sendAt,
         }
     };
 
-    private object Launch(ScienceGame g, long ts, string launchSig, string hbId, string? fingerprint)
+    private object Launch(ScienceGame g, long trackAt, long sendAt, string launchSig, string hbId, string? fingerprint)
     {
-
         var properties = new Dictionary<string, object?>
         {
-            ["client_track_timestamp"]        = ts,
+            ["client_track_timestamp"]        = trackAt,
             ["client_heartbeat_session_id"]   = hbId,
             ["event_sequence_number"]         = NextSeq(),
             ["game"]                          = g.Name,
@@ -199,21 +226,19 @@ public sealed class ScienceClient : IDisposable
         properties["launch_signature"]          = launchSig;
         properties["client_rtc_state"]          = null;
         properties["client_app_state"]          = "focused";
-        properties["client_send_timestamp"]     = ts;
+        properties["client_send_timestamp"]     = sendAt;
 
         return new { type = "launch_game", properties };
     }
 
-    private List<object> BuildSession(ScienceGame g, string launchSig, string hbId, string? fingerprint)
+    private List<object> BuildSession(Session s, long sendAt, string launchSig, string hbId, string? fingerprint)
     {
-        var sid   = Guid.NewGuid().ToString();
-        var now   = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        var start = Math.Max(0L, now - g.DurationMs);
+        var sid = Guid.NewGuid().ToString();
         return new List<object>
         {
-            Heartbeat(g, 0, sid, true, false, start, launchSig, hbId),
-            Launch(g, now, launchSig, hbId, fingerprint),
-            Heartbeat(g, g.DurationMs, sid, false, true, now, launchSig, hbId),
+            Launch(s.Game, s.Start, sendAt, launchSig, hbId, fingerprint),
+            Heartbeat(s.Game, 0, sid, true, false, s.Start, sendAt, launchSig, hbId),
+            Heartbeat(s.Game, s.DurationMs, sid, false, true, s.End, sendAt, launchSig, hbId),
         };
     }
 
@@ -282,23 +307,38 @@ public sealed class ScienceClient : IDisposable
             log("token ready");
         }
 
-        var total      = games.Count;
-        var sent       = 0;
-        var claimed    = new List<string>();
-        var cookieIndex = 0;
+        var totalGames = games.Select(g => g.Id).Distinct().Count();
+        var sessions   = ExpandSessions(games, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+
+        if (sessions.Count == 0)
+        {
+            log("nothing to claim - durations too short");
+            return;
+        }
+
+        var scheduledGames = sessions.Select(s => s.Game.Id).Distinct().Count();
+        if (scheduledGames < totalGames)
+            log($"heads up - the hours you asked for only fit {scheduledGames}/{totalGames} games into one run " +
+                "(discord caps each session at 24h, long totals need several runs). run it again for the rest.");
+
+        var total          = sessions.Count;
+        var sent            = 0;
+        var claimedGameIds  = new HashSet<string>();
+        var cookieIndex     = 0;
         string CurrentCookie() =>
             cookieCandidates.Count > 0 ? cookieCandidates[Math.Min(cookieIndex, cookieCandidates.Count - 1)] : string.Empty;
 
-        for (var i = 0; i < games.Count; i += BatchGames)
+        for (var i = 0; i < sessions.Count; i += MaxSessionsPerBatch)
         {
             cancel.ThrowIfCancellationRequested();
-            var chunk  = games.Skip(i).Take(BatchGames).ToList();
+            var chunk  = sessions.Skip(i).Take(MaxSessionsPerBatch).ToList();
+            var sendAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var events = new List<object>();
-            foreach (var g in chunk)
-                events.AddRange(BuildSession(g, launchSig, hbId, fingerprint));
+            foreach (var s in chunk)
+                events.AddRange(BuildSession(s, sendAt, launchSig, hbId, fingerprint));
 
             var status = await PostBatchAsync(events, authToken, CurrentCookie(), analyticsToken, superProps);
-            var batch  = i / BatchGames + 1;
+            var batch  = i / MaxSessionsPerBatch + 1;
 
             if (status is 403 or 503 && cookieIndex + 1 < cookieCandidates.Count)
             {
@@ -310,13 +350,29 @@ public sealed class ScienceClient : IDisposable
             if (status is 200 or 204)
             {
                 sent += chunk.Count;
-                foreach (var g in chunk) claimed.Add(g.Id);
-                log($"batch {batch} ok ({sent}/{total})");
+                foreach (var s in chunk) claimedGameIds.Add(s.Game.Id);
+                log($"batch {batch} ok ({sent}/{total} sessions)");
             }
             else if (status is 401 or 403)
             {
                 log($"[{status}] auth rejected - the discord token is wrong or stale, re-check it on the keys tab");
                 break;
+            }
+            else if (status == 429)
+            {
+                log($"batch {batch} - rate limited, waiting a bit...");
+                await Task.Delay(5000, cancel);
+                var retry = await PostBatchAsync(events, authToken, CurrentCookie(), analyticsToken, superProps);
+                if (retry is 200 or 204)
+                {
+                    sent += chunk.Count;
+                    foreach (var s in chunk) claimedGameIds.Add(s.Game.Id);
+                    log($"batch {batch} ok (retry) ({sent}/{total} sessions)");
+                }
+                else
+                {
+                    log($"batch {batch} still rate limited [{retry}]");
+                }
             }
             else if (status == 0)
             {
@@ -326,8 +382,8 @@ public sealed class ScienceClient : IDisposable
                 if (retry is 200 or 204)
                 {
                     sent += chunk.Count;
-                    foreach (var g in chunk) claimed.Add(g.Id);
-                    log($"batch {batch} ok (retry) ({sent}/{total})");
+                    foreach (var s in chunk) claimedGameIds.Add(s.Game.Id);
+                    log($"batch {batch} ok (retry) ({sent}/{total} sessions)");
                 }
                 else
                 {
@@ -339,14 +395,14 @@ public sealed class ScienceClient : IDisposable
                 log($"batch {batch} [{status}]");
             }
 
-            progress(sent, total);
+            progress(claimedGameIds.Count, totalGames);
 
-            if (i + BatchGames < games.Count)
+            if (i + MaxSessionsPerBatch < sessions.Count)
                 await Task.Delay(1000, cancel);
         }
 
-        if (claimed.Count > 0) state.RecordUsed(claimed);
-        log($"done - {sent}/{total} games claimed");
+        if (claimedGameIds.Count > 0) state.RecordUsed(claimedGameIds);
+        log($"done - {claimedGameIds.Count}/{totalGames} games claimed ({sent}/{total} sessions sent)");
     }
 
     public void Dispose() => _http.Dispose();

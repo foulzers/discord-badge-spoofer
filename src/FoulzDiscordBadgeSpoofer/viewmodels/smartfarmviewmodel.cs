@@ -121,7 +121,10 @@ public sealed class SmartFarmViewModel : ObservableObject
 
     public int    CatalogSize => GameCatalog.Count;
     public string CatalogLine => $"every detectable title · {CatalogSize:N0} games";
-    public string MaxGamesHint => $"claims this many from the {CatalogSize:N0}-game catalog each run - unclaimed titles first";
+    public int    UsedCount   => _state.UsedGames.Count;
+    public string MaxGamesHint => UsedCount == 0
+        ? $"your target total out of the {CatalogSize:N0}-game catalog - this run claims toward it"
+        : $"your target total · {UsedCount:N0} already claimed from past runs, this run tops up the rest";
 
     public bool CanClaim  => !IsBusy && (IsAllMode || HasClaims);
     public bool ShowClear => IsSpecificMode && !IsBusy;
@@ -149,7 +152,9 @@ public sealed class SmartFarmViewModel : ObservableObject
             ? "nothing picked yet"
             : $"{Claims.Count} picked · ~{FormatHours(TotalHours)} hr total";
 
-    private int PlannedCount => IsAllMode ? Math.Min(CatalogSize, MaxGames) : Claims.Count;
+    private int PlannedCount => IsAllMode
+        ? Math.Max(0, Math.Min(CatalogSize, MaxGames) - UsedCount)
+        : Claims.Count;
 
     public string PlanGames   => $"{PlannedCount:N0}";
     public string PlanGamesCaption => IsAllMode ? $"of {CatalogSize:N0} total" : string.Empty;
@@ -162,6 +167,8 @@ public sealed class SmartFarmViewModel : ObservableObject
 
     private void RaisePlan()
     {
+        Raise(nameof(UsedCount));
+        Raise(nameof(MaxGamesHint));
         Raise(nameof(PlanGames));
         Raise(nameof(PlanGamesCaption));
         Raise(nameof(PlanPerGame));
@@ -358,10 +365,19 @@ public sealed class SmartFarmViewModel : ObservableObject
         if (IsAllMode)
         {
             var usedSet  = new HashSet<string>(_state.UsedGames);
+            var target   = Math.Min(MaxGames, CatalogSize);
+            var remaining = Math.Max(0, target - usedSet.Count);
+            if (remaining == 0)
+            {
+                StatusLine = $"already at or above your target of {target:N0} games - raise it to claim more";
+                IsBusy = false;
+                return;
+            }
+
             var rotation = GameCatalog.BuildRotation(0);
             games = rotation
-                .OrderBy(g => usedSet.Contains(g.Id) ? 1 : 0)
-                .Take(MaxGames)
+                .Where(g => !usedSet.Contains(g.Id))
+                .Take(remaining)
                 .Select(g => new ScienceGame(
                     g.Id, g.Name,
                     g.Preferred?.FileName ?? "game.exe",
@@ -423,7 +439,7 @@ public sealed class SmartFarmViewModel : ObservableObject
                 dispatch.BeginInvoke(() =>
                 {
                     IsBusy = false;
-                    Raise(nameof(ClaimLabel));
+                    RaisePlan();
                     _claimCancel?.Dispose();
                     _claimCancel = null;
                 });

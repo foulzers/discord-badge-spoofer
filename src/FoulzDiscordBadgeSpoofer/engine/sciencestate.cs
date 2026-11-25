@@ -77,7 +77,7 @@ public sealed class ScienceState
     {
         var seen = new HashSet<string>(UsedGames);
         foreach (var id in ids) seen.Add(id);
-        UsedGames = seen.TakeLast(5000).ToList();
+        UsedGames = seen.TakeLast(20_000).ToList();
         Save();
     }
 }
