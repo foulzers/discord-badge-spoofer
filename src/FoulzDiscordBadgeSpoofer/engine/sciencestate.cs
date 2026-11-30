@@ -16,23 +16,18 @@ public sealed class ScienceState
     public long FetchedAt { get; set; }
     public List<string> UsedGames { get; set; } = new();
 
-    public string ExecutableFingerprint { get; set; } = string.Empty;
-    public string FingerprintUserId { get; set; } = string.Empty;
-
     public bool IsTokenStale =>
         string.IsNullOrEmpty(AnalyticsToken) ||
         DateTimeOffset.UtcNow.ToUnixTimeSeconds() - FetchedAt > MaxAgeSeconds;
 
     private string _loadedDiscordToken = string.Empty;
     private string _loadedPinnedCfClearance = string.Empty;
-    private string _loadedFingerprint = string.Empty;
 
     public static ScienceState Load()
     {
         var state = LoadRaw();
         state._loadedDiscordToken      = state.DiscordToken;
         state._loadedPinnedCfClearance = state.PinnedCfClearance;
-        state._loadedFingerprint       = state.ExecutableFingerprint;
         return state;
     }
 
@@ -56,14 +51,8 @@ public sealed class ScienceState
             var onDisk = LoadRaw();
             if (DiscordToken == _loadedDiscordToken) DiscordToken = onDisk.DiscordToken;
             if (PinnedCfClearance == _loadedPinnedCfClearance) PinnedCfClearance = onDisk.PinnedCfClearance;
-            if (ExecutableFingerprint == _loadedFingerprint)
-            {
-                ExecutableFingerprint = onDisk.ExecutableFingerprint;
-                FingerprintUserId     = onDisk.FingerprintUserId;
-            }
             _loadedDiscordToken      = DiscordToken;
             _loadedPinnedCfClearance = PinnedCfClearance;
-            _loadedFingerprint       = ExecutableFingerprint;
 
             AppPaths.EnsureDirectories();
             File.WriteAllText(FilePath,

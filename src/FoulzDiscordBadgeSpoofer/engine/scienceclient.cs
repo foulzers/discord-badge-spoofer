@@ -21,7 +21,7 @@ public sealed class ScienceClient : IDisposable
 
     private const long MinDurationMs       = 60_000;
     private const long MaxSessionMs        = 24 * 60 * 60 * 1000L;
-    private const int  MaxSessionsPerBatch = 12;
+    private const int  MaxSessionsPerBatch = 20;
     private const int  MaxSessionsPerRun   = 4000;
 
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(25) };
@@ -96,29 +96,42 @@ public sealed class ScienceClient : IDisposable
         return el.GetString()!;
     }
 
-    private static async Task<string?> EnsureFingerprintAsync(string authToken, ScienceState state, Action<string> log)
+    private readonly Dictionary<string, string> _fingerprintCache = new(StringComparer.Ordinal);
+
+    private string GenerateFingerprint(string userId, ScienceGame game)
     {
-        var userId = ExtractUserId(authToken);
-        if (string.IsNullOrEmpty(userId)) return null;
+        var cacheKey = $"{userId}:{game.Id}";
+        if (_fingerprintCache.TryGetValue(cacheKey, out var cached)) return cached;
 
-        if (!string.IsNullOrEmpty(state.ExecutableFingerprint) && state.FingerprintUserId == userId)
-            return state.ExecutableFingerprint;
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        byte[] Hash(string s) => sha.ComputeHash(Encoding.UTF8.GetBytes(s));
 
-        var exePath = Environment.ProcessPath;
-        if (string.IsNullOrEmpty(exePath)) return null;
+        var seed     = $"{game.Id}:{game.Exe.ToLowerInvariant()}:{userId}";
+        var hHeader  = Hash($"pe_header_{seed}");
+        var hUuid    = Hash($"pe_guid_{seed}");
+        var hSection = Hash($"pe_section_{seed}");
+        var hCert    = Hash($"pe_cert_{seed}");
+        var mask     = Hash($"{userId}https://discord.com/careers");
 
-        log("generating executable fingerprint...");
-        var fingerprint = await FingerprintGenerator.GenerateAsync(userId, exePath);
-        if (string.IsNullOrEmpty(fingerprint))
-        {
-            log("fingerprint generation failed - continuing without one");
-            return null;
-        }
+        var buf        = new byte[146];
+        var sizeSeed   = (ulong)(((hHeader[0] << 16) | (hHeader[1] << 8) | hHeader[2]) + 8_388_608);
+        var buildEpoch = (uint)(1_735_689_600 + ((hUuid[0] << 16) | (hUuid[1] << 8) | hUuid[2]));
 
-        state.ExecutableFingerprint = fingerprint;
-        state.FingerprintUserId     = userId;
-        state.Save();
-        log("fingerprint ready");
+        buf[0] = 1;
+        buf[1] = 3;
+        BitConverter.TryWriteBytes(buf.AsSpan(2, 8), sizeSeed);
+        BitConverter.TryWriteBytes(buf.AsSpan(10, 4), buildEpoch);
+        BitConverter.TryWriteBytes(buf.AsSpan(14, 4), (uint)sizeSeed);
+        Array.Copy(hHeader, 0, buf, 18, 32);
+        Array.Copy(hUuid, 0, buf, 50, 32);
+        Array.Copy(hSection, 0, buf, 82, 32);
+        Array.Copy(hCert, 0, buf, 114, 32);
+
+        for (var i = 1; i < buf.Length; i++)
+            buf[i] ^= mask[(i - 1) & 31];
+
+        var fingerprint = Convert.ToBase64String(buf);
+        _fingerprintCache[cacheKey] = fingerprint;
         return fingerprint;
     }
 
@@ -231,13 +244,14 @@ public sealed class ScienceClient : IDisposable
         return new { type = "launch_game", properties };
     }
 
-    private List<object> BuildSession(Session s, long sendAt, string launchSig, string hbId, string? fingerprint)
+    private List<object> BuildSession(Session s, long sendAt, string launchSig, string hbId, string userId)
     {
-        var sid = Guid.NewGuid().ToString();
+        var sid         = Guid.NewGuid().ToString();
+        var fingerprint = GenerateFingerprint(userId, s.Game);
         return new List<object>
         {
-            Launch(s.Game, s.Start, sendAt, launchSig, hbId, fingerprint),
             Heartbeat(s.Game, 0, sid, true, false, s.Start, sendAt, launchSig, hbId),
+            Launch(s.Game, s.End, sendAt, launchSig, hbId, fingerprint),
             Heartbeat(s.Game, s.DurationMs, sid, false, true, s.End, sendAt, launchSig, hbId),
         };
     }
@@ -288,8 +302,8 @@ public sealed class ScienceClient : IDisposable
         _seq = 0;
 
         log("building session...");
-        var superProps  = await BuildSuperPropsAsync(launchSig, hbId);
-        var fingerprint = await EnsureFingerprintAsync(authToken, state, log);
+        var superProps = await BuildSuperPropsAsync(launchSig, hbId);
+        var userId     = ExtractUserId(authToken) ?? string.Empty;
 
         string analyticsToken;
         if (!state.IsTokenStale)
@@ -335,7 +349,7 @@ public sealed class ScienceClient : IDisposable
             var sendAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var events = new List<object>();
             foreach (var s in chunk)
-                events.AddRange(BuildSession(s, sendAt, launchSig, hbId, fingerprint));
+                events.AddRange(BuildSession(s, sendAt, launchSig, hbId, userId));
 
             var status = await PostBatchAsync(events, authToken, CurrentCookie(), analyticsToken, superProps);
             var batch  = i / MaxSessionsPerBatch + 1;
