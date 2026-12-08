@@ -4,6 +4,9 @@ A Discord game farming tool. Builds the **Game Variety** badge, the
 **Game Time** badge, and covers game-related **quests**.
 
 > [!IMPORTANT]
+> Discord patched game time farming, so only your **Game Variety** badge will update now.
+
+> [!IMPORTANT]
 > By using this app, you agree to let it read your Discord token and
 > cf_clearance cookie from your local Discord install, or you can enter
 > both yourself manually instead. Neither one is ever stored, everything
@@ -66,17 +69,17 @@ API calls, so the warnings above don't apply here.
 
 ## Other tabs
 
-* **Activity** - live log of whatever's currently running.
-* **Account** - shows your Discord profile before anything runs.
-* **Keys** - auto-scans and pins your Discord token and cf_clearance cookie,
+- **Activity** - live log of whatever's currently running.
+- **Account** - shows your Discord profile before anything runs.
+- **Keys** - auto-scans and pins your Discord token and cf_clearance cookie,
   or paste them in yourself.
 
 ---
 
 ## Requirements
 
-* Windows, Discord desktop client running and logged in.
-* **.NET 10.0 Desktop Runtime (x64)**:
+- Windows, Discord desktop client running and logged in.
+- **.NET 10.0 Desktop Runtime (x64)**:
   https://dotnet.microsoft.com/en-us/download/dotnet/10.0
   (tested on 10.0.13, any 10.0.x works)
 
